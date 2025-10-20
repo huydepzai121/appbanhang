@@ -1,14 +1,39 @@
 class ApiConstants {
-  // Configure this based on your testing environment:
-  // - Android Emulator: 'http://10.0.2.2:3000/api' (special emulator IP)
-  // - iOS Simulator: 'http://localhost:3000/api' or 'http://127.0.0.1:3000/api'
-  // - Real Device: 'http://YOUR_COMPUTER_IP:3000/api' (e.g., 'http://192.168.1.100:3000/api')
-  static const String baseUrl = 'http://10.0.2.2:3000/api';
+  // ============================================
+  // BACKEND SELECTION
+  // ============================================
+  // Toggle between Node.js and PHP backend
+  // false = Node.js (port 3000)
+  // true  = PHP (port 8000)
+  static const bool _usePhpBackend = false;
 
-  // Alternative URLs for different environments (uncomment as needed):
-  // static const String baseUrl = 'http://192.168.1.59:3000/api'; // Real IP (works for emulator & real device)
-  // static const String baseUrl = 'http://localhost:3000/api'; // iOS Simulator
-  // static const String baseUrl = 'http://127.0.0.1:3000/api'; // Loopback
+  // ============================================
+  // BACKEND URLs
+  // ============================================
+  // Node.js Backend (Express)
+  static const String _nodeJsUrl = 'http://10.0.2.2:3000/api';
+
+  // PHP Backend
+  static const String _phpUrl = 'http://10.0.2.2:8000/api';
+
+  // Auto-select based on toggle
+  static const String baseUrl = _usePhpBackend ? _phpUrl : _nodeJsUrl;
+
+  // ============================================
+  // ALTERNATIVE URLs (uncomment as needed)
+  // ============================================
+  // For Android Emulator: 'http://10.0.2.2:PORT/api' (special emulator IP)
+  // For iOS Simulator: 'http://localhost:PORT/api' or 'http://127.0.0.1:PORT/api'
+  // For Real Device: 'http://YOUR_COMPUTER_IP:PORT/api' (e.g., 'http://192.168.1.100:3000/api')
+
+  // Node.js alternatives:
+  // static const String _nodeJsUrl = 'http://192.168.1.59:3000/api'; // Real IP
+  // static const String _nodeJsUrl = 'http://localhost:3000/api'; // iOS Simulator
+
+  // PHP alternatives:
+  // static const String _phpUrl = 'http://192.168.1.59:8000/api'; // Real IP
+  // static const String _phpUrl = 'http://localhost:8000/api'; // iOS Simulator
+  // static const String _phpUrl = 'http://localhost/backend_php/api'; // XAMPP/Apache
 
   // Auth endpoints
   static const String login = '$baseUrl/auth/login';

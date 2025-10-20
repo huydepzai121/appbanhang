@@ -18,7 +18,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
   late TextEditingController _addressController;
-  
+
   String _selectedRole = 'customer';
   bool _isLoading = false;
 
@@ -32,7 +32,8 @@ class _EditUserScreenState extends State<EditUserScreen> {
     _nameController = TextEditingController(text: widget.user['name']);
     _emailController = TextEditingController(text: widget.user['email']);
     _phoneController = TextEditingController(text: widget.user['phone'] ?? '');
-    _addressController = TextEditingController(text: widget.user['address'] ?? '');
+    _addressController =
+        TextEditingController(text: widget.user['address'] ?? '');
     _selectedRole = widget.user['role'] ?? 'customer';
   }
 
@@ -182,8 +183,10 @@ class _EditUserScreenState extends State<EditUserScreen> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'customer', child: Text('Khách hàng')),
-                  DropdownMenuItem(value: 'admin', child: Text('Quản trị viên')),
+                  DropdownMenuItem(
+                      value: 'customer', child: Text('Khách hàng')),
+                  DropdownMenuItem(
+                      value: 'admin', child: Text('Quản trị viên')),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -296,7 +299,8 @@ class _EditUserScreenState extends State<EditUserScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xóa người dùng'),
-        content: Text('Bạn có chắc chắn muốn xóa tài khoản "${widget.user['name']}"?'),
+        content: Text(
+            'Bạn có chắc chắn muốn xóa tài khoản "${widget.user['name']}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import 'dashboard_screen.dart';
 import 'product_management_screen.dart';
+import 'category_management_screen.dart';
 import 'order_management_screen.dart';
 import 'user_management_screen.dart';
 
@@ -19,6 +20,7 @@ class _AdminScreenState extends State<AdminScreen> {
   final List<Widget> _screens = [
     const DashboardScreen(),
     const ProductManagementScreen(),
+    const CategoryManagementScreen(),
     const OrderManagementScreen(),
     const UserManagementScreen(),
   ];
@@ -85,6 +87,10 @@ class _AdminScreenState extends State<AdminScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.inventory),
             label: 'Sản phẩm',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.category),
+            label: 'Danh mục',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.shopping_cart),

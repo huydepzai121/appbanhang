@@ -60,7 +60,7 @@ flutter run -d chrome
 
 **Customer:**
 - Email: `nguyenvana@gmail.com`
-- Password: `password`
+- Password: `Binh2001`
 
 ### Tính năng có thể test:
 

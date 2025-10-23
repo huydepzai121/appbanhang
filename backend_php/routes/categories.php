@@ -37,6 +37,18 @@ try {
         requireAdmin($user);
         createCategory($db);
     }
+    // Route: PUT /api/categories/:id (Admin only)
+    elseif ($method === 'PUT' && preg_match('/^\/(\d+)$/', $route, $matches)) {
+        $user = authenticateToken();
+        requireAdmin($user);
+        updateCategory($db, $matches[1]);
+    }
+    // Route: DELETE /api/categories/:id (Admin only)
+    elseif ($method === 'DELETE' && preg_match('/^\/(\d+)$/', $route, $matches)) {
+        $user = authenticateToken();
+        requireAdmin($user);
+        deleteCategory($db, $matches[1]);
+    }
     else {
         errorResponse('Route not found', 404);
     }
@@ -127,6 +139,87 @@ function createCategory($db) {
     } catch (PDOException $e) {
         error_log('Create category error: ' . $e->getMessage());
         errorResponse('Failed to create category', 500);
+    }
+}
+
+/**
+ * Update category (Admin only)
+ */
+function updateCategory($db, $categoryId) {
+    try {
+        $body = getRequestBody();
+
+        $name = sanitizeString($body['name'] ?? '');
+        $description = sanitizeString($body['description'] ?? '');
+        $image = sanitizeString($body['image'] ?? '');
+
+        // Validation
+        if (strlen($name) < 2) {
+            errorResponse('Category name must be at least 2 characters', 400);
+            return;
+        }
+
+        // Check if category exists
+        $stmt = $db->prepare('SELECT id FROM categories WHERE id = ?');
+        $stmt->execute([$categoryId]);
+        if (!$stmt->fetch()) {
+            errorResponse('Category not found', 404);
+            return;
+        }
+
+        // Update category
+        $stmt = $db->prepare("
+            UPDATE categories
+            SET name = ?, description = ?, image = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+        ");
+        $stmt->execute([$name, $description ?: null, $image ?: null, $categoryId]);
+
+        // Get updated category
+        $stmt = $db->prepare('SELECT * FROM categories WHERE id = ?');
+        $stmt->execute([$categoryId]);
+        $category = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        successResponse($category, 'Category updated successfully');
+
+    } catch (PDOException $e) {
+        error_log('Update category error: ' . $e->getMessage());
+        errorResponse('Failed to update category', 500);
+    }
+}
+
+/**
+ * Delete category (Admin only)
+ */
+function deleteCategory($db, $categoryId) {
+    try {
+        // Check if category exists
+        $stmt = $db->prepare('SELECT id FROM categories WHERE id = ?');
+        $stmt->execute([$categoryId]);
+        if (!$stmt->fetch()) {
+            errorResponse('Category not found', 404);
+            return;
+        }
+
+        // Check if category has products
+        $stmt = $db->prepare('SELECT COUNT(*) as count FROM products WHERE category_id = ?');
+        $stmt->execute([$categoryId]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($result['count'] > 0) {
+            errorResponse('Cannot delete category with existing products', 400);
+            return;
+        }
+
+        // Delete category
+        $stmt = $db->prepare('DELETE FROM categories WHERE id = ?');
+        $stmt->execute([$categoryId]);
+
+        successResponse(null, 'Category deleted successfully');
+
+    } catch (PDOException $e) {
+        error_log('Delete category error: ' . $e->getMessage());
+        errorResponse('Failed to delete category', 500);
     }
 }
 

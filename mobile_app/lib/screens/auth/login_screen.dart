@@ -149,8 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () {
-                    // Navigate to register screen
-                    // Navigator.of(context).pushNamed('/register');
+                    Navigator.of(context).pushNamed('/register');
                   },
                   child: const Text('Chưa có tài khoản? Đăng ký ngay'),
                 ),

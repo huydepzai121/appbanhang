@@ -7,10 +7,15 @@ import 'providers/cart_provider.dart';
 import 'providers/category_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/register_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/product/product_detail_screen.dart';
 import 'screens/cart/cart_screen.dart';
 import 'screens/profile/profile_screen.dart';
+import 'screens/profile/change_password_screen.dart';
+import 'screens/profile/edit_profile_screen.dart';
+import 'screens/checkout/checkout_screen.dart';
+import 'screens/orders/orders_screen.dart';
 import 'screens/admin/admin_screen.dart';
 import 'utils/debug_helper.dart';
 
@@ -68,20 +73,25 @@ class MyApp extends StatelessWidget {
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
-          cardTheme: CardThemeData(
+          cardTheme: const CardTheme(
             elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.all(Radius.circular(12)),
             ),
           ),
         ),
         home: const SplashScreen(),
         routes: {
           '/login': (context) => const LoginScreen(),
+          '/register': (context) => const RegisterScreen(),
           '/home': (context) => const HomeScreen(),
           '/admin': (context) => const AdminScreen(),
           '/cart': (context) => const CartScreen(),
           '/profile': (context) => const ProfileScreen(),
+          '/edit-profile': (context) => const EditProfileScreen(),
+          '/change-password': (context) => const ChangePasswordScreen(),
+          '/checkout': (context) => const CheckoutScreen(),
+          '/orders': (context) => const OrdersScreen(),
         },
         onGenerateRoute: (settings) {
           if (settings.name == '/product-detail') {

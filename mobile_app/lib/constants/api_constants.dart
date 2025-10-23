@@ -8,32 +8,56 @@ class ApiConstants {
   static const bool _usePhpBackend = false;
 
   // ============================================
+  // DEVICE TYPE SELECTION
+  // ============================================
+  // Toggle between Emulator and Real Device
+  // false = Emulator (10.0.2.2)
+  // true  = Real Device (use computer's IP)
+  static const bool _useRealDevice = false;  // ← ĐỔI THÀNH true ĐỂ DÙNG THIẾT BỊ THẬT
+
+  // ============================================
   // BACKEND URLs
   // ============================================
-  // Node.js Backend (Express)
-  static const String _nodeJsUrl = 'http://10.0.2.2:3000/api';
+  // Computer's IP address (for real device)
+  static const String _computerIp = '192.168.11.104';  // ← THAY ĐỔI IP NÀY BẰNG IP MÁY TÍNH CỦA BẠN
 
-  // PHP Backend
-  static const String _phpUrl = 'http://10.0.2.2:8000/api';
+  // Node.js Backend URLs
+  static const String _nodeJsUrlEmulator = 'http://localhost:3000/api';  // Dùng với adb reverse
+  static const String _nodeJsUrlRealDevice = 'http://$_computerIp:3000/api';
+  static const String _nodeJsUrl = _useRealDevice ? _nodeJsUrlRealDevice : _nodeJsUrlEmulator;
+
+  // PHP Backend URLs
+  static const String _phpUrlEmulator = 'http://10.0.2.2:8000/api';
+  static const String _phpUrlRealDevice = 'http://$_computerIp:8000/api';
+  static const String _phpUrl = _useRealDevice ? _phpUrlRealDevice : _phpUrlEmulator;
 
   // Auto-select based on toggle
   static const String baseUrl = _usePhpBackend ? _phpUrl : _nodeJsUrl;
 
   // ============================================
-  // ALTERNATIVE URLs (uncomment as needed)
+  // HƯỚNG DẪN SỬ DỤNG
   // ============================================
-  // For Android Emulator: 'http://10.0.2.2:PORT/api' (special emulator IP)
-  // For iOS Simulator: 'http://localhost:PORT/api' or 'http://127.0.0.1:PORT/api'
-  // For Real Device: 'http://YOUR_COMPUTER_IP:PORT/api' (e.g., 'http://192.168.1.100:3000/api')
-
-  // Node.js alternatives:
-  // static const String _nodeJsUrl = 'http://192.168.1.59:3000/api'; // Real IP
-  // static const String _nodeJsUrl = 'http://localhost:3000/api'; // iOS Simulator
-
-  // PHP alternatives:
-  // static const String _phpUrl = 'http://192.168.1.59:8000/api'; // Real IP
-  // static const String _phpUrl = 'http://localhost:8000/api'; // iOS Simulator
-  // static const String _phpUrl = 'http://localhost/backend_php/api'; // XAMPP/Apache
+  //
+  // 1. DÙNG EMULATOR (Android/iOS Simulator):
+  //    - Đổi: _useRealDevice = false
+  //    - App sẽ dùng: http://10.0.2.2:3000/api
+  //
+  // 2. DÙNG THIẾT BỊ THẬT (Real Device):
+  //    - Đổi: _useRealDevice = true
+  //    - Cập nhật _computerIp với IP máy tính (dùng lệnh: ipconfig)
+  //    - App sẽ dùng: http://192.168.11.104:3000/api
+  //    - Đảm bảo điện thoại và máy tính cùng mạng WiFi!
+  //
+  // 3. CHUYỂN BACKEND:
+  //    - Node.js: _usePhpBackend = false
+  //    - PHP: _usePhpBackend = true
+  //
+  // 4. LẤY IP MÁY TÍNH:
+  //    - Windows: Mở CMD → gõ: ipconfig
+  //    - Mac/Linux: Mở Terminal → gõ: ifconfig
+  //    - Tìm "IPv4 Address" hoặc "inet"
+  //    - Ví dụ: 192.168.11.104
+  //
 
   // Auth endpoints
   static const String login = '$baseUrl/auth/login';

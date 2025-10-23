@@ -55,17 +55,31 @@ try {
  */
 function getAllUsers($db) {
     try {
+        // Get users with order statistics
         $stmt = $db->prepare("
-            SELECT id, name, email, phone, address, role, avatar, created_at, updated_at
-            FROM users
-            ORDER BY created_at DESC
+            SELECT
+                u.id,
+                u.name,
+                u.email,
+                u.phone,
+                u.address,
+                u.role,
+                u.avatar,
+                u.created_at,
+                u.updated_at,
+                COUNT(DISTINCT o.id) as total_orders,
+                COALESCE(SUM(CASE WHEN o.status != 'cancelled' THEN o.final_amount ELSE 0 END), 0) as total_spent
+            FROM users u
+            LEFT JOIN orders o ON u.id = o.user_id
+            GROUP BY u.id, u.name, u.email, u.phone, u.address, u.role, u.avatar, u.created_at, u.updated_at
+            ORDER BY u.created_at DESC
         ");
-        
+
         $stmt->execute();
         $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
+
         successResponse($users, 'Users retrieved successfully');
-        
+
     } catch (PDOException $e) {
         error_log('Get users error: ' . $e->getMessage());
         errorResponse('Failed to get users', 500);

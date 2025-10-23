@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../models/product.dart';
 import '../models/user.dart';
+import '../models/review.dart';
 
 class ApiService {
   // Test connection to the server
@@ -352,6 +353,65 @@ class ApiService {
     return _handleResponse(response);
   }
 
+  static Future<Map<String, dynamic>> updateCategory(
+    String token,
+    int categoryId,
+    Map<String, dynamic> categoryData,
+  ) async {
+    final response = await http.put(
+      Uri.parse('${ApiConstants.categories}/$categoryId'),
+      headers: ApiConstants.headersWithAuth(token),
+      body: json.encode(categoryData),
+    );
+
+    return _handleResponse(response);
+  }
+
+  static Future<void> deleteCategory(String token, int categoryId) async {
+    final response = await http.delete(
+      Uri.parse('${ApiConstants.categories}/$categoryId'),
+      headers: ApiConstants.headersWithAuth(token),
+    );
+
+    await _handleResponse(response);
+  }
+
+  static Future<Map<String, dynamic>> changePassword({
+    required String token,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await http.put(
+      Uri.parse(ApiConstants.changePassword),
+      headers: ApiConstants.headersWithAuth(token),
+      body: json.encode({
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      }),
+    );
+
+    return _handleResponse(response);
+  }
+
+  static Future<Map<String, dynamic>> updateProfile({
+    required String token,
+    required String name,
+    String? phone,
+    String? address,
+  }) async {
+    final response = await http.put(
+      Uri.parse('${ApiConstants.baseUrl}/auth/profile'),
+      headers: ApiConstants.headersWithAuth(token),
+      body: json.encode({
+        'name': name,
+        'phone': phone ?? '',
+        'address': address ?? '',
+      }),
+    );
+
+    return _handleResponse(response);
+  }
+
   // Admin create order
   static Future<Map<String, dynamic>> createOrderForAdmin(
     String token,
@@ -389,5 +449,39 @@ class ApiService {
     );
 
     await _handleResponse(response);
+  }
+
+  // ==================== REVIEWS ====================
+
+  // Get reviews for a product
+  static Future<List<Review>> getProductReviews(int productId) async {
+    final response = await http.get(
+      Uri.parse('${ApiConstants.baseUrl}/reviews/product/$productId'),
+      headers: ApiConstants.headers,
+    );
+
+    final data = await _handleResponse(response);
+    final reviewsData = data['data']['reviews'] as List;
+    return reviewsData.map((json) => Review.fromJson(json)).toList();
+  }
+
+  // Create a review
+  static Future<Map<String, dynamic>> createReview({
+    required String token,
+    required int productId,
+    required int rating,
+    String? comment,
+  }) async {
+    final response = await http.post(
+      Uri.parse('${ApiConstants.baseUrl}/reviews'),
+      headers: ApiConstants.headersWithAuth(token),
+      body: json.encode({
+        'product_id': productId,
+        'rating': rating,
+        'comment': comment,
+      }),
+    );
+
+    return _handleResponse(response);
   }
 }

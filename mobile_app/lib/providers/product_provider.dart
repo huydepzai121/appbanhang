@@ -40,8 +40,19 @@ class ProductProvider with ChangeNotifier {
       );
 
       if (response['success']) {
-        final List<dynamic> productsJson = response['data']['items'];
-        _products = productsJson.map((json) => Product.fromJson(json)).toList();
+        final data = response['data'];
+        if (data != null) {
+          // Backend trả về 'products' hoặc 'items'
+          final productsData = data['products'] ?? data['items'];
+          if (productsData != null) {
+            final List<dynamic> productsJson = productsData;
+            _products = productsJson.map((json) => Product.fromJson(json)).toList();
+          } else {
+            _products = [];
+          }
+        } else {
+          _products = [];
+        }
       } else {
         _error = response['message'];
       }
@@ -63,8 +74,19 @@ class ProductProvider with ChangeNotifier {
       );
 
       if (response['success']) {
-        final List<dynamic> productsJson = response['data']['items'];
-        _featuredProducts = productsJson.map((json) => Product.fromJson(json)).toList();
+        final data = response['data'];
+        if (data != null) {
+          // Backend trả về 'products' hoặc 'items'
+          final productsData = data['products'] ?? data['items'];
+          if (productsData != null) {
+            final List<dynamic> productsJson = productsData;
+            _featuredProducts = productsJson.map((json) => Product.fromJson(json)).toList();
+          } else {
+            _featuredProducts = [];
+          }
+        } else {
+          _featuredProducts = [];
+        }
         notifyListeners();
       }
     } catch (e) {

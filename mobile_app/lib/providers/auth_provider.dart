@@ -173,4 +173,22 @@ class AuthProvider with ChangeNotifier {
     _error = null;
     notifyListeners();
   }
+
+  Future<void> updateUserFromResponse(Map<String, dynamic> response) async {
+    try {
+      if (response['success'] == true && response['data'] != null) {
+        final userData = response['data']['user'] ?? response['data'];
+        _user = User.fromJson(userData);
+
+        // Save to storage
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user', json.encode(userData));
+
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error updating user from response: $e');
+      throw Exception('Không thể cập nhật thông tin người dùng');
+    }
+  }
 }

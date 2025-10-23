@@ -70,12 +70,23 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
 
       setState(() {
         _orders = ordersData.map<Map<String, dynamic>>((order) {
+          // Parse total amount safely
+          final totalValue = order['total_amount'] ?? order['final_amount'];
+          double total = 0.0;
+          if (totalValue is double) {
+            total = totalValue;
+          } else if (totalValue is int) {
+            total = totalValue.toDouble();
+          } else if (totalValue is String) {
+            total = double.tryParse(totalValue) ?? 0.0;
+          }
+
           return {
             'id': order['id'],
             'orderNumber': order['order_number'],
             'customerName': order['customer_name'] ?? order['shipping_name'],
             'customerPhone': order['customer_phone'] ?? order['shipping_phone'],
-            'total': (order['total_amount'] ?? order['final_amount']).toDouble(),
+            'total': total,
             'status': order['status'],
             'createdAt': DateTime.parse(order['created_at']),
             'items': [], // Will be loaded separately if needed
@@ -301,7 +312,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
                       ),
                     ),
                     Text(
-                      '${item['price'].toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} đ',
+                      _formatPrice(item['price']),
                       style: const TextStyle(fontSize: 14),
                     ),
                   ],
@@ -315,7 +326,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Tổng: ${order['total'].toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} đ',
+                  'Tổng: ${_formatPrice(order['total'])}',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -345,6 +356,20 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     );
   }
 
+  // Helper function to safely parse price
+  double _parsePrice(dynamic price) {
+    if (price is double) return price;
+    if (price is int) return price.toDouble();
+    if (price is String) return double.tryParse(price) ?? 0.0;
+    return 0.0;
+  }
+
+  // Helper function to format price
+  String _formatPrice(dynamic price) {
+    final priceValue = _parsePrice(price);
+    return '${priceValue.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} đ';
+  }
+
   void _showOrderDetails(Map<String, dynamic> order) {
     showDialog(
       context: context,
@@ -363,12 +388,12 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
               ...order['items'].map<Widget>((item) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text('• ${item['name']} x${item['quantity']} - ${item['price'].toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} đ'),
+                  child: Text('• ${item['name']} x${item['quantity']} - ${_formatPrice(item['price'])}'),
                 );
               }).toList(),
               const SizedBox(height: 16),
               Text(
-                'Tổng cộng: ${order['total'].toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} đ',
+                'Tổng cộng: ${_formatPrice(order['total'])}',
                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
               ),
             ],

@@ -57,8 +57,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             'address': user['address'],
             'role': user['role'],
             'createdAt': DateTime.parse(user['created_at']),
-            'totalOrders': 0, // TODO: Calculate from orders
-            'totalSpent': 0, // TODO: Calculate from orders
+            'totalOrders': user['total_orders'] ?? 0,
+            'totalSpent': _parseToDouble(user['total_spent']),
           };
         }).toList();
         _isLoading = false;
@@ -476,6 +476,20 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
     // Always refresh user list after edit (whether successful or not)
     _loadUsers();
+  }
+
+  double _parseToDouble(dynamic value) {
+    try {
+      if (value == null) return 0.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) {
+        return double.tryParse(value) ?? 0.0;
+      }
+      return 0.0;
+    } catch (e) {
+      return 0.0;
+    }
   }
 
   @override

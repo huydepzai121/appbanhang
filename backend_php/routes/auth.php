@@ -151,12 +151,16 @@ function register($db) {
 function login($db) {
     try {
         $body = getRequestBody();
-        
+        error_log('Login request body: ' . json_encode($body));
+
         $email = sanitizeString($body['email'] ?? '');
         $password = $body['password'] ?? '';
-        
+
+        error_log("Login attempt - Email: $email, Password length: " . strlen($password));
+
         // Validation
         if (!isValidEmail($email)) {
+            error_log("Invalid email: $email");
             errorResponse('Please provide a valid email', 400);
             return;
         }

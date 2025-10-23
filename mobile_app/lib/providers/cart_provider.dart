@@ -14,11 +14,13 @@ class CartProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  Future<void> fetchCart(String token) async {
+  Future<void> fetchCart(String token, {bool silent = false}) async {
     try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
+      if (!silent) {
+        _isLoading = true;
+        _error = null;
+        notifyListeners();
+      }
 
       final response = await ApiService.getCart(token);
 
@@ -46,6 +48,63 @@ class CartProvider with ChangeNotifier {
       return true;
     } catch (e) {
       _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> updateCartItem(String token, int cartItemId, int quantity) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      await ApiService.updateCartItem(token, cartItemId, quantity);
+      await fetchCart(token); // Refresh cart
+
+      _isLoading = false;
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> removeCartItem(String token, int cartItemId) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      await ApiService.removeCartItem(token, cartItemId);
+      await fetchCart(token); // Refresh cart
+
+      _isLoading = false;
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> clearCartOnServer(String token) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      await ApiService.clearCart(token);
+      _cartItems = [];
+      _total = 0.0;
+      _itemCount = 0;
+
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      _isLoading = false;
       notifyListeners();
       return false;
     }

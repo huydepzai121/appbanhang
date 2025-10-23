@@ -4,6 +4,9 @@ import '../../providers/product_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/product.dart';
+import '../../models/review.dart';
+import '../../services/api_service.dart';
+import 'write_review_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final int productId;
@@ -18,11 +21,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Product? _product;
   bool _isLoading = true;
   int _quantity = 1;
+  List<Review> _reviews = [];
+  bool _isLoadingReviews = false;
 
   @override
   void initState() {
     super.initState();
     _loadProduct();
+    _loadReviews();
   }
 
   void _loadProduct() {
@@ -36,6 +42,55 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       _product = product;
       _isLoading = false;
     });
+  }
+
+  Future<void> _loadReviews() async {
+    setState(() {
+      _isLoadingReviews = true;
+    });
+
+    try {
+      final reviews = await ApiService.getProductReviews(widget.productId);
+      if (mounted) {
+        setState(() {
+          _reviews = reviews;
+          _isLoadingReviews = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoadingReviews = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _navigateToWriteReview() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (!authProvider.isAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng đăng nhập để đánh giá sản phẩm'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => WriteReviewScreen(
+          productId: widget.productId,
+          productName: _product!.name,
+        ),
+      ),
+    );
+
+    if (result == true) {
+      _loadReviews(); // Reload reviews after writing a new one
+    }
   }
 
   @override
@@ -188,6 +243,47 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                         const SizedBox(height: 16),
                         _buildSpecTable(),
+                        const SizedBox(height: 32),
+
+                        // Reviews section
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                const Text(
+                                  'Đánh giá',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                if (_product!.reviewCount > 0)
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.star, color: Colors.amber, size: 20),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${_product!.averageRating.toStringAsFixed(1)} (${_product!.reviewCount})',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                            TextButton.icon(
+                              onPressed: _navigateToWriteReview,
+                              icon: const Icon(Icons.edit),
+                              label: const Text('Viết đánh giá'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        _buildReviewsList(),
                       ],
                     ),
                   ),
@@ -357,6 +453,119 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         );
       }
+    }
+  }
+
+  Widget _buildReviewsList() {
+    if (_isLoadingReviews) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_reviews.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Center(
+          child: Column(
+            children: [
+              Icon(Icons.rate_review_outlined, size: 48, color: Colors.grey),
+              SizedBox(height: 8),
+              Text(
+                'Chưa có đánh giá nào',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: _reviews.map((review) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          child: Text(
+                            review.userName.substring(0, 1).toUpperCase(),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              review.userName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Row(
+                              children: List.generate(5, (index) {
+                                return Icon(
+                                  index < review.rating
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  size: 16,
+                                  color: Colors.amber,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Text(
+                      _formatDate(review.createdAt),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+                if (review.comment != null && review.comment!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(review.comment!),
+                ],
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final now = DateTime.now();
+    final difference = now.difference(date);
+
+    if (difference.inDays == 0) {
+      if (difference.inHours == 0) {
+        return '${difference.inMinutes} phút trước';
+      }
+      return '${difference.inHours} giờ trước';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays} ngày trước';
+    } else {
+      return '${date.day}/${date.month}/${date.year}';
     }
   }
 }

@@ -17,6 +17,8 @@ import 'screens/profile/edit_profile_screen.dart';
 import 'screens/checkout/checkout_screen.dart';
 import 'screens/orders/orders_screen.dart';
 import 'screens/admin/admin_screen.dart';
+import 'screens/product/search_screen.dart';
+import 'screens/notification/notifications_screen.dart';
 import 'utils/debug_helper.dart';
 
 void main() async {
@@ -92,6 +94,8 @@ class MyApp extends StatelessWidget {
           '/change-password': (context) => const ChangePasswordScreen(),
           '/checkout': (context) => const CheckoutScreen(),
           '/orders': (context) => const OrdersScreen(),
+          '/search': (context) => const SearchScreen(),
+          '/notifications': (context) => const NotificationsScreen(),
         },
         onGenerateRoute: (settings) {
           if (settings.name == '/product-detail') {

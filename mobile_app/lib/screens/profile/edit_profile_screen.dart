@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
 
@@ -15,7 +17,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
+  final _imagePicker = ImagePicker();
   bool _isLoading = false;
+  File? _selectedImage;
 
   @override
   void initState() {
@@ -42,6 +46,71 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  Future<void> _showImageSourceDialog() async {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Chụp ảnh'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Chọn từ thư viện'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            if (_selectedImage != null)
+              ListTile(
+                leading: const Icon(Icons.delete, color: Colors.red),
+                title: const Text('Xóa ảnh', style: TextStyle(color: Colors.red)),
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    _selectedImage = null;
+                  });
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? pickedFile = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _selectedImage = File(pickedFile.path);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Lỗi chọn ảnh: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _updateProfile() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -57,6 +126,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (token == null) {
         throw Exception('Không có quyền truy cập');
+      }
+
+      // TODO: If you have API endpoint for avatar upload, upload the image first
+      // For now, we'll just update profile without avatar
+      if (_selectedImage != null) {
+        // In a real app, you would upload the image here
+        // final avatarUrl = await ApiService.uploadAvatar(token, _selectedImage!);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Lưu ý: Chức năng upload avatar cần API hỗ trợ'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
       }
 
       final response = await ApiService.updateProfile(
@@ -119,13 +203,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         return CircleAvatar(
                           radius: 50,
                           backgroundColor: Theme.of(context).primaryColor,
-                          child: Text(
-                            user?.name.substring(0, 1).toUpperCase() ?? 'U',
-                            style: const TextStyle(
-                              fontSize: 40,
-                              color: Colors.white,
-                            ),
-                          ),
+                          backgroundImage: _selectedImage != null
+                              ? FileImage(_selectedImage!)
+                              : (user?.avatar != null
+                                  ? NetworkImage(user!.avatar!)
+                                  : null) as ImageProvider?,
+                          child: _selectedImage == null && user?.avatar == null
+                              ? Text(
+                                  user?.name.substring(0, 1).toUpperCase() ?? 'U',
+                                  style: const TextStyle(
+                                    fontSize: 40,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : null,
                         );
                       },
                     ),
@@ -138,14 +229,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         child: IconButton(
                           icon: const Icon(Icons.camera_alt, size: 18),
                           color: Colors.white,
-                          onPressed: () {
-                            // TODO: Implement avatar upload
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Tính năng đang phát triển'),
-                              ),
-                            );
-                          },
+                          onPressed: _showImageSourceDialog,
                         ),
                       ),
                     ),

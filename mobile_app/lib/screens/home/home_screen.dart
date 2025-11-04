@@ -7,6 +7,7 @@ import '../../providers/category_provider.dart';
 import '../../models/product.dart';
 import '../../models/category.dart' as CategoryModel;
 import '../../constants/api_constants.dart';
+import '../product/category_products_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -89,13 +90,13 @@ class _HomeTabState extends State<HomeTab> {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
-              // Implement search
+              Navigator.pushNamed(context, '/search');
             },
           ),
           IconButton(
             icon: const Icon(Icons.notifications),
             onPressed: () {
-              // Implement notifications
+              Navigator.pushNamed(context, '/notifications');
             },
           ),
         ],
@@ -377,11 +378,10 @@ class _CategoriesTabState extends State<CategoriesTab> {
       ),
       child: InkWell(
         onTap: () {
-          // TODO: Navigate to products by category
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Xem sản phẩm trong danh mục: ${category.name}'),
-              duration: const Duration(seconds: 1),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CategoryProductsScreen(category: category),
             ),
           );
         },
